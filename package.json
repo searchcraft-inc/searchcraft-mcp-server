@@ -1,7 +1,7 @@
 {
     "name": "searchcraft-mcp-server",
     "version": "0.2.0",
-    "description": "Searchcraft's MCP Server",
+    "description": "Deprecated: Searchcraft's legacy MCP server. Use the MCP server built into Searchcraft Core instead: https://docs.searchcraft.io/api/mcp/",
     "type": "module",
     "main": "index.js",
     "author": "Searchcraft",

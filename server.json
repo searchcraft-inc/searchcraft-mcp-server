@@ -1,7 +1,7 @@
 {
     "$schema": "https://static.modelcontextprotocol.io/schemas/2025-09-29/server.schema.json",
     "name": "io.github.searchcraft-inc/searchcraft-mcp-server",
-    "description": "MCP Server for Searchcraft - manage indexes, documents, federations, keys, analytics, and search.",
+    "description": "Deprecated: use the MCP server built into Searchcraft Core (docs.searchcraft.io/api/mcp).",
     "repository": {
         "url": "https://github.com/searchcraft-inc/searchcraft-mcp-server",
         "source": "github"
