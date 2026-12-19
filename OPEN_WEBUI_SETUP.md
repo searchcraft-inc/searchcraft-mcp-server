@@ -1,5 +1,8 @@
 # Open WebUI Setup Guide for Searchcraft MCP Server
 
+> [!WARNING]
+> **This server is deprecated.** Searchcraft Core now has a built-in MCP server at `/mcp` on every Searchcraft cluster. Use it for new integrations. See the [Searchcraft MCP documentation](https://docs.searchcraft.io/api/mcp/) and [Migrating to the built-in MCP server](README.md#migrating-to-the-built-in-mcp-server).
+
 This guide shows you how to integrate the Searchcraft MCP Server with Open WebUI using the Pipelines framework.
 
 ## Overview

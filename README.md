@@ -16,7 +16,67 @@ An MCP Server powered by <a href="https://searchcraft.io">Searchcraft</a> – th
   </a>
 </p>
 
+> [!WARNING]
+> **This server is deprecated.** Searchcraft Core now has a built-in MCP server. Every Searchcraft cluster serves MCP at `/mcp`, on the same port as the rest of the API, so there is no separate service to run. Use it for new integrations. See the [Searchcraft MCP documentation](https://docs.searchcraft.io/api/mcp/) and [Migrating to the built-in MCP server](#migrating-to-the-built-in-mcp-server) below.
+
 The Searchcraft MCP Server provides a suite of tools for managing your Searchcraft cluster's Documents, Indexes, Federations, Access Keys, and Analytics. It enables MCP Clients, like Claude Desktop, to be prompted in plain English to perform administrative actions like setting up search indexes, access keys, ingesting documents, viewing analytics, searching indexes, and more.
+
+## Migrating to the built-in MCP server
+
+Two MCP servers run by Searchcraft replace this one:
+
+- **The cluster MCP server**, built into Searchcraft Core. Each cluster serves it at `https://<your-cluster>/mcp` over Streamable HTTP. It authenticates with a Searchcraft access key in the `Authorization` header and checks every tool call against that key's permissions, so tools the key cannot use are not listed. It covers search, index descriptions, federations, semantic search, synonyms, stopwords and document writes. See [Model Context Protocol (MCP)](https://docs.searchcraft.io/api/mcp/).
+- **The Searchcraft Cloud MCP server**, at `https://vektron-api.searchcraft.io/mcp`. It signs in with OAuth and lets an agent list, create and launch indexes and change an index's schema on Searchcraft Cloud. See [Searchcraft Cloud MCP server](https://docs.searchcraft.io/api/searchcraft-cloud-mcp/). Self-hosted clusters have no Cloud account, so they manage indexes with the [Index Management API](https://docs.searchcraft.io/api/schema/).
+
+### Connecting a client
+
+With Claude Code:
+
+```bash
+# Cluster MCP server: search and document writes
+claude mcp add --transport http searchcraft https://your-cluster.searchcraft.io/mcp \
+  --header "Authorization: YOUR_ACCESS_KEY"
+
+# Searchcraft Cloud MCP server: index management (you sign in through your browser)
+claude mcp add --transport http searchcraft-cloud https://vektron-api.searchcraft.io/mcp
+```
+
+Any MCP client that supports Streamable HTTP can connect to the same URLs.
+
+### Before you switch
+
+- The cluster MCP server is read-only by default. Its write tools (synonyms, stopwords and documents) are available only when the cluster runs with `SEARCHCRAFT_MCP_DESTRUCTIVE_TOOLS_ENABLED=true` and the access key has the matching write permission.
+- A self-hosted cluster accepts MCP requests only on loopback hosts (`localhost`, `127.0.0.1`, `::1`) by default. Behind a real hostname, set `SEARCHCRAFT_MCP_ALLOWED_HOSTS` (for example `SEARCHCRAFT_MCP_ALLOWED_HOSTS=search.example.com`), or `/mcp` returns `403 Forbidden`.
+
+The [configuration reference](https://docs.searchcraft.io/api/mcp/#configuration-reference) lists every setting.
+
+### Tool equivalents
+
+| This server | Replacement |
+|-------------|-------------|
+| `get_search_results` | `search` (cluster) |
+| `get_prelim_search_data`, `get_index_schema` | `describe_index` (cluster) or `get_index` (Cloud) |
+| `list_all_indexes` | `list_indexes` (Cloud) |
+| `get_index_stats` | `get_index` (Cloud), which includes the document count |
+| `create_index` | `create_index` (Cloud) |
+| `update_index`, `patch_index` | `update_index_schema` (Cloud) |
+| `list_all_federations`, `get_organization_federations` | `list_federations` (cluster), then `search_federation` to search one |
+| `add_documents` | `add_documents` or `upsert_documents` (cluster) |
+| `delete_document_by_id` | `delete_documents` (cluster) |
+| `get_index_synonyms`, `add_synonyms`, `delete_synonyms` | `get_synonyms`, `add_synonyms`, `remove_synonyms` (cluster) |
+| `get_index_stopwords`, `add_stopwords`, `delete_stopwords` | `get_stop_words`, `add_stop_words`, `remove_stop_words` (cluster) |
+
+The cluster MCP server also has tools this server never offered: `get_facets`, `more_like_this`, `semantic_search`, `semantic_search_federation`, and `list_changes` and `undo_change` for reversing an agent's own writes.
+
+Neither server replaces these tools from this one:
+
+- Deleting an index, deleting documents by field or query, and deleting all documents
+- Creating, updating and deleting federations
+- Access key management
+- Analytics (`get_measure_conversion`, `get_measure_summary`) and `get_searchcraft_status`
+- The import and app generation tools (`analyze_json_from_file`, `analyze_json_from_url`, `generate_searchcraft_schema`, `create_index_from_json` and `create_vite_app`)
+
+For these, call the [Searchcraft API](https://docs.searchcraft.io) directly or keep using this server.
 
 ## Building an app in 2 minutes with Searchcraft MCP Server (video link)
 
@@ -415,6 +475,9 @@ If you already have a Searchcraft index set up, you can jump straight to creatin
 - **Easier Debugging** → Test search functionality independently of the UI
 
 ## Getting Started
+
+> [!NOTE]
+> These setup steps are for this deprecated server. For new integrations, connect to the built-in MCP server instead. See [Migrating to the built-in MCP server](#migrating-to-the-built-in-mcp-server).
 
 ### Environment Variables
 Create `.env` file at the project's root and fill in the values:
